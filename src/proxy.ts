@@ -7,4 +7,4 @@ export function proxy(req: NextRequest) {
   const u = req.nextUrl.clone(); u.pathname = `/en${pathname === "/" ? "" : pathname}`;
   return NextResponse.rewrite(u);
 }
-export const config = { matcher: ["/((?!admin|api|media|pay|print|_next|images|terrain|brand|icon|apple-icon|manifest|robots.txt|sitemap.xml|favicon.ico|opengraph-image).*)"] };
+export const config = { matcher: ["/((?!admin|api|media|pay|print|_next|images|terrain|design/|brand|icon|apple-icon|manifest|robots.txt|sitemap.xml|favicon.ico|opengraph-image).*)"] };

@@ -44,11 +44,16 @@
 /* The one motion idea on the public site: things settle upward into place, once. */
 .rise { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease-lift), transform .9s var(--ease-lift); }
 .rise.in, .no-js .rise { opacity: 1; transform: none; }
-/* Lamps in the drawing of the hotel come on one by one when it is first seen. */
-.lamp { opacity: 0; transition: opacity 1.1s ease-out; } .in .lamp, .no-js .lamp { opacity: 1; }
+/* Cards tip towards the reader, like a print being picked up. */
+.lift { transition: transform .7s var(--ease-lift); transform-style: preserve-3d; }
+@media (hover: hover) { .lift:hover { transform: perspective(1400px) rotateX(2.2deg) translateY(-8px); } }
+.tour:fullscreen > :first-child { height: 100%; max-height: none; aspect-ratio: auto; }
+.turn { appearance: none; background: linear-gradient(var(--color-gold), var(--color-gold)) center / 100% 1px no-repeat; cursor: ew-resize; }
+.turn::-webkit-slider-thumb { appearance: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--color-gold); border: 6px solid var(--color-forest-950); box-shadow: 0 0 0 1px var(--color-gold); }
+.turn::-moz-range-thumb { width: .8rem; height: .8rem; border-radius: 50%; background: var(--color-gold); border: 6px solid var(--color-forest-950); box-shadow: 0 0 0 1px var(--color-gold); }
 .photo { overflow: hidden; } .photo img, .photo > svg { transition: transform 1.4s var(--ease-lift); } .photo:hover img, .group:hover .photo > svg { transform: scale(1.035); }
 @view-transition { navigation: auto; }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .rise, .lamp { opacity: 1; transform: none; } @view-transition { navigation: none; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .rise { opacity: 1; transform: none; } .lift:hover { transform: none; } @view-transition { navigation: none; } }
 @media print { .no-print { display: none !important; } body { background: #fff; } }
 /* Staff dashboard: same colours, denser. */
 @utility btn-sm { min-height: 2.5rem !important; padding: .35rem 1rem !important; font-size: .9rem !important; }

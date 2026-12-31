@@ -5,7 +5,7 @@ const csp = [
 ].join("; ");
 const config: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"], deviceSizes: [420, 640, 828, 1080, 1440, 1920], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }, { pathname: "/media/**" }, { pathname: "/terrain/**" }] },
+  images: { formats: ["image/avif", "image/webp"], deviceSizes: [420, 640, 828, 1080, 1440, 1920], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }, { pathname: "/media/**" }, { pathname: "/terrain/**" }, { pathname: "/design/**" }] },
   headers: async () => [
     { source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: csp }, { key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -13,6 +13,7 @@ const config: NextConfig = {
     // A booking link holds a secret, so it must never leak to another site through the Referer header.
     { source: "/:l(en|am|om)?/booking/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "X-Robots-Tag", value: "noindex" }] },
     { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+    { source: "/design/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },
     { source: "/terrain/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
   ],
 };
