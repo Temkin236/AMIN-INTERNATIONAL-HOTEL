@@ -39,6 +39,8 @@ Record what comes in, what is used and what is thrown away. A correction needs a
 
 Plan posts on the calendar and make images in Image maker. Facebook and Instagram can post by themselves once connected. **TikTok and YouTube are always posted by hand.** They appear under Waiting for you to post. Only use photographs the hotel owns or may use, and fill in author and licence for others.
 
+**The first real photograph of the building.** Upload it in Photo library as the hotel's own and put the word "front" in the title. It replaces the drawing on the home page within a minute or two. A photograph added to a room type replaces that room's drawing.
+
 ## Managers
 
 - **Rooms and rates:** a category shows on the website only when Published. Publish only what exists.

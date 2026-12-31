@@ -26,7 +26,7 @@
   <img alt="English, Amharic, Afaan Oromo" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20%E1%8A%A0%E1%88%9B%20%C2%B7%20OM-c6a052">
 </p>
 
-> **Status: ready to try, not yet live.** Room types, prices and dishes are samples and are marked *Sample* on every page. No photograph on the site shows the hotel. The guests and figures in the pictures below are invented.
+> **Status: ready to try, not yet live.** Room types, prices and dishes are samples and are marked *Sample* on every page. No photograph on the site shows the hotel: the building and the rooms are drawings, and say so. The guests and figures in the pictures below are invented.
 
 ## Why it is different
 
@@ -36,6 +36,10 @@
 - **It says what it does not know.** Unconfirmed details are labelled, and every image has its author and licence on record.
 
 ## What guests see
+
+<img src="docs/images/hotel.jpg" alt="Home page section with a drawing of the hotel at dusk, its windows lit, beside the opening date and links to photographs" width="100%">
+
+**The hotel at dusk.** The building is drawn in code and its windows light up as guests scroll to it. When the hotel uploads its own photograph with "front" in the title, the photograph takes the drawing's place.
 
 | | |
 |---|---|
