@@ -6,7 +6,7 @@ import type { PublicRoom } from "@/server/public";
 import { Photo } from "./bits";
 import { RoomArt } from "./house";
 
-const icons: Record<string, I.LucideIcon> = { wifi: I.Wifi, "shower-head": I.ShowerHead, tv: I.Tv, "lamp-desk": I.LampDesk, sun: I.Sun, "bug-off": I.BugOff, coffee: I.Coffee, lock: I.Lock, refrigerator: I.Refrigerator, bath: I.Bath, utensils: I.Utensils, car: I.Car, plane: I.Plane, shield: I.ShieldCheck, clock: I.Clock, users: I.Users, trees: I.Trees, presentation: I.Presentation, shirt: I.Shirt, "bed-double": I.BedDouble, landmark: I.Landmark };
+const icons: Record<string, I.LucideIcon> = { wifi: I.Wifi, "shower-head": I.ShowerHead, tv: I.Tv, "lamp-desk": I.LampDesk, sun: I.Sun, "bug-off": I.BugOff, coffee: I.Coffee, lock: I.Lock, refrigerator: I.Refrigerator, bath: I.Bath, utensils: I.Utensils, car: I.Car, plane: I.Plane, shield: I.ShieldCheck, clock: I.Clock, users: I.Users, trees: I.Trees, presentation: I.Presentation, shirt: I.Shirt, "bed-double": I.BedDouble, landmark: I.Landmark, building: I.Building2, sparkles: I.Sparkles };
 export const Icon = ({ name, ...p }: { name: string } & I.LucideProps) => { const C = icons[name] ?? I.Check; return <C strokeWidth={1.5} size={20} aria-hidden {...p} />; };
 export const Sample = ({ t, className = "" }: { t: Dict; className?: string }) => <span className={`inline-block bg-terra-dark px-2.5 py-1 text-xs font-semibold text-white ${className}`}>{t.rooms.sample}</span>;
 
