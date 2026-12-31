@@ -1,6 +1,6 @@
 # Test report, 30 December 2026
 
-Production build, Node 22, PostgreSQL 16, Chrome, demo data. **82 code tests and 39 browser tests pass. None are skipped.** No known vulnerabilities in the packages the site runs on (`npm audit`).
+Production build, Node 22, PostgreSQL 16, Chrome, demo data. **83 code tests and 43 browser tests pass. None are skipped.** No known vulnerabilities in the packages the site runs on (`npm audit`).
 
 ## Passed
 
