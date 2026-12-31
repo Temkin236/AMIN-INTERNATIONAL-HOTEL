@@ -11,7 +11,9 @@ import { Contours, Photo } from "@/components/site/bits";
 import { TerrainHero } from "@/components/site/hero";
 import { BookingBar } from "@/components/site/booking-bar";
 import { RoomCard } from "@/components/site/room";
-import { House } from "@/components/site/house";
+import { HotelTurn } from "@/components/site/hotel-turn";
+import { RoomTour } from "@/components/site/room-tour";
+import { roomDesign } from "@/lib/room-design";
 import { hotelPhotos } from "@/content/links";
 import { Facilities } from "@/components/site/facilities";
 
@@ -23,6 +25,7 @@ export default async function Home({ params }: P) {
   const [s, rooms, dests, deals, reviews, pics] = await Promise.all([getSettings(), publicRooms(), destinations(), offers(), publishedReviews(), media()]);
   const coffee = pics.find((m) => /coffee/i.test(m.title)), land = pics.filter((m) => m.origin === "regional" && m !== coffee);
   // A real photograph of the front takes over from the drawing as soon as the hotel adds one with "front" in its title.
+  const tour = rooms.flatMap((r) => { const design = roomDesign(r.beds, r.size_sqm); return design && !r.images.length ? [{ design, name: pickText(r.name, l), href: href(l, `/rooms/${r.slug}`) }] : []; }).reverse();
   const front = pics.find((m) => m.origin === "hotel" && /\bfront\b/i.test(m.title));
   const ld = { "@context": "https://schema.org", "@type": "Hotel", name: s.hotel.name, url: process.env.APP_URL, address: { "@type": "PostalAddress", addressLocality: "Jinka", addressRegion: "South Ethiopia Regional State", addressCountry: "ET" }, ...(s.hotel.phone && { telephone: s.hotel.phone }), geo: { "@type": "GeoCoordinates", latitude: s.hotel.lat, longitude: s.hotel.lng }, ...(s.hotel.confirmed && { checkinTime: s.hotel.checkInTime, checkoutTime: s.hotel.checkOutTime }) };
   return <>
@@ -50,10 +53,12 @@ export default async function Home({ params }: P) {
       <div className="wrap grid items-end gap-x-16 lg:grid-cols-[1fr_1.05fr]">
         <div className="pb-4 pt-20 lg:self-center lg:py-28"><h2 className="text-[clamp(2.3rem,5vw,4.4rem)] leading-[1.06]">{t.house.title}</h2><p className="measure mt-6 text-lg leading-8 text-ivory/90">{t.house.text}</p>
           <div className="mt-8 flex flex-wrap gap-3"><a href={hotelPhotos.maps} target="_blank" rel="noopener" className="btn btn-gold">{t.house.photos}</a><a href={hotelPhotos.opening} target="_blank" rel="noopener" className="btn btn-line">{t.house.opening}</a></div></div>
-        {front ? <Photo m={front} l={l} t={t} sizes="(min-width:1024px) 50vw, 100vw" ratio="aspect-[4/5]" className="my-12 lg:my-20" /> : <figure className="mt-8 lg:pt-16"><House label={t.house.alt} className="mx-auto block w-full max-w-[42rem]" /><figcaption className="py-3 text-center text-xs text-ivory/75">{t.house.note}</figcaption></figure>}
+        {front ? <Photo m={front} l={l} t={t} sizes="(min-width:1024px) 50vw, 100vw" ratio="aspect-[4/5]" className="my-12 lg:my-20" /> : <HotelTurn t={t.house} className="mx-auto mt-6 w-full max-w-[44rem] lg:pt-10" />}
       </div>
       <div className="border-t border-gold/35 bg-forest-950/80"><dl className="wrap grid grid-cols-2 lg:grid-cols-4">{t.house.facts.map(([n, x], i) => <div key={n} className={`flex flex-col-reverse justify-end py-8 pr-5 ${i % 2 ? "border-l border-gold/25 pl-5" : ""} ${i > 1 ? "border-t border-gold/25 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:pl-5" : ""}`}><dt className="mt-1 max-w-52 text-sm leading-6 text-ivory/80">{x}</dt><dd className="display text-3xl text-gold-light md:text-4xl">{n}</dd></div>)}</dl></div>
     </section>
+
+    {tour.length > 0 && <section className="bg-forest-900 py-20 text-ivory md:py-28"><div className="wrap rise"><h2 className="text-[clamp(2.3rem,5vw,4.4rem)] leading-[1.06]">{t.tour.title}</h2><p className="measure mb-8 mt-4 text-lg leading-8 text-ivory/90">{t.tour.text}</p><RoomTour rooms={tour} t={t.tour} /></div></section>}
 
     <section className="bg-paper py-20 md:py-28"><div className="wrap">
       <div className="rise flex flex-wrap items-end justify-between gap-6"><div><h2 className="text-[clamp(2rem,4vw,3.2rem)] text-forest-900">{t.home.roomsTitle}</h2><p className="measure mt-3 leading-7 text-ink-soft">{t.home.roomsText}</p></div><Link href={href(l, "/rooms")} className="btn btn-line">{t.home.allRooms}</Link></div>
@@ -75,7 +80,7 @@ export default async function Home({ params }: P) {
 
     <section className="bg-forest-950 py-20 text-ivory md:py-28"><div className="wrap">
       <div className="rise max-w-2xl"><h2 className="text-[clamp(2rem,4vw,3.2rem)]">{t.home.discoverTitle}</h2><p className="mt-3 text-lg leading-8 text-ivory/85">{t.home.discoverText}</p></div>
-      <ul className="mt-12 grid gap-3 md:grid-cols-6">{dests.slice(0, 5).map((d, i) => <li key={d.id} className={`rise ${i < 2 ? "md:col-span-3" : "md:col-span-2"}`}><Link href={href(l, `/discover/${d.slug}`)} className="photo group relative block aspect-[4/3] md:aspect-[16/11]"><Image src={`/terrain/stills/${d.slug}.webp`} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /><span className="absolute inset-0 bg-linear-to-t from-forest-950/95 via-forest-950/25 to-transparent" /><span className="absolute inset-x-0 bottom-0 p-6"><span className="display block text-2xl">{pickText(d.title, l)}</span><span className="mt-1 block max-w-md text-[.95rem] leading-6 text-ivory/85">{pickText(d.summary, l)}</span></span></Link></li>)}</ul>
+      <ul className="mt-12 grid gap-3 md:grid-cols-6">{dests.slice(0, 5).map((d, i) => <li key={d.id} className={`rise ${i < 2 ? "md:col-span-3" : "md:col-span-2"}`}><Link href={href(l, `/discover/${d.slug}`)} className="photo group lift relative block aspect-[4/3] md:aspect-[16/11]"><Image src={`/terrain/stills/${d.slug}.webp`} alt="" fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover" /><span className="absolute inset-0 bg-linear-to-t from-forest-950/95 via-forest-950/25 to-transparent" /><span className="absolute inset-x-0 bottom-0 p-6"><span className="display block text-2xl">{pickText(d.title, l)}</span><span className="mt-1 block max-w-md text-[.95rem] leading-6 text-ivory/85">{pickText(d.summary, l)}</span></span></Link></li>)}</ul>
       <Link href={href(l, "/discover")} className="btn btn-gold mt-10">{t.home.discoverCta}</Link>
     </div></section>
 
