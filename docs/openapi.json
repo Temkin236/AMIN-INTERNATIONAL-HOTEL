@@ -1,0 +1,4966 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Amin International Hotel API",
+  "version": "1.0.0"
+ },
+ "servers": [
+  {
+   "url": "/api/v1"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "aih_session"
+   }
+  }
+ },
+ "paths": {
+  "/auth/login": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Sign in",
+    "description": "Access: Anyone. Limit: 20 calls per 300 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Sign out",
+    "description": "Access: Anyone.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     }
+    }
+   }
+  },
+  "/auth/register": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Create a guest account",
+    "description": "Access: Anyone. Limit: 8 calls per 3600 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "phone": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           }
+          ]
+         },
+         "password": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "locale": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+           "en",
+           "am",
+           "om"
+          ]
+         }
+        },
+        "required": [
+         "fullName",
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/auth/forgot": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Ask for a password reset link",
+    "description": "Access: Anyone. Limit: 5 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/auth/reset": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Set a new password from a reset link",
+    "description": "Access: Anyone. Limit: 10 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "token",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/auth/password": {
+   "post": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Change your own password",
+    "description": "Access: Anyone. Limit: 10 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "password": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "current",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/account": {
+   "patch": {
+    "tags": [
+     "Accounts"
+    ],
+    "summary": "Update your guest profile",
+    "description": "Access: Signed-in guest.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "phone": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           }
+          ]
+         },
+         "nationality": {
+          "default": "",
+          "type": "string",
+          "maxLength": 60
+         },
+         "preferences": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "marketingOptIn": {
+          "default": false,
+          "type": "boolean"
+         },
+         "locale": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+           "en",
+           "am",
+           "om"
+          ]
+         }
+        },
+        "required": [
+         "fullName"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/availability": {
+   "get": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Free rooms and prices for a stay (checkIn, checkOut, adults, children, rooms, promo)",
+    "description": "Access: Anyone. Limit: 120 calls per 60 seconds per address.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     }
+    }
+   }
+  },
+  "/bookings": {
+   "post": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Reserve rooms and hold them while payment completes",
+    "description": "Access: Anyone. Limit: 10 calls per 600 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "checkIn": {
+          "type": "string"
+         },
+         "checkOut": {
+          "type": "string"
+         },
+         "adults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+         },
+         "children": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+         },
+         "roomTypeId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "rooms": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+         },
+         "promo": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "guest": {
+          "type": "object",
+          "properties": {
+           "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+           },
+           "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+           },
+           "phone": {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           },
+           "nationality": {
+            "default": "",
+            "type": "string",
+            "maxLength": 60
+           }
+          },
+          "required": [
+           "fullName",
+           "email",
+           "phone"
+          ]
+         },
+         "paymentMethod": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "currency": {
+          "default": "ETB",
+          "type": "string",
+          "enum": [
+           "ETB",
+           "USD"
+          ]
+         },
+         "specialRequests": {
+          "default": "",
+          "type": "string",
+          "maxLength": 1000
+         },
+         "eta": {
+          "default": "",
+          "type": "string",
+          "maxLength": 40
+         },
+         "locale": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+           "en",
+           "am",
+           "om"
+          ]
+         },
+         "acceptTerms": {
+          "type": "boolean",
+          "enum": [
+           true
+          ]
+         }
+        },
+        "required": [
+         "checkIn",
+         "checkOut",
+         "adults",
+         "roomTypeId",
+         "guest",
+         "paymentMethod",
+         "acceptTerms"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/bookings/{ref}/pay": {
+   "post": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Start or retry an online payment",
+    "description": "Access: Anyone. Limit: 15 calls per 600 seconds per address.",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "type": "string",
+          "maxLength": 100
+         },
+         "method": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "currency": {
+          "default": "ETB",
+          "type": "string",
+          "enum": [
+           "ETB",
+           "USD"
+          ]
+         }
+        },
+        "required": [
+         "method"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/bookings/{ref}/transfer": {
+   "post": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Tell the hotel a bank or CBE Birr transfer was sent. Finance checks it before the booking is confirmed",
+    "description": "Access: Anyone. Limit: 8 calls per 600 seconds per address.",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "type": "string",
+          "maxLength": 100
+         },
+         "method": {
+          "type": "string",
+          "enum": [
+           "bank_transfer",
+           "cbe_birr"
+          ]
+         },
+         "reference": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 60
+         },
+         "amount": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         }
+        },
+        "required": [
+         "method",
+         "reference",
+         "amount"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/bookings/{ref}/requests": {
+   "post": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Ask for a change, cancellation, early check-in, late check-out, pickup and so on",
+    "description": "Access: Anyone. Limit: 15 calls per 600 seconds per address.",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "type": "string",
+          "maxLength": 100
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "change",
+           "cancel",
+           "early_checkin",
+           "late_checkout",
+           "airport_pickup",
+           "room_service",
+           "housekeeping",
+           "other"
+          ]
+         },
+         "details": {
+          "default": "",
+          "type": "string",
+          "maxLength": 1000
+         }
+        },
+        "required": [
+         "kind"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/bookings/{ref}/review": {
+   "post": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Review a completed stay",
+    "description": "Access: Anyone. Limit: 5 calls per 600 seconds per address.",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "type": "string",
+          "maxLength": 100
+         },
+         "rating": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "title": {
+          "default": "",
+          "type": "string",
+          "maxLength": 100
+         },
+         "body": {
+          "default": "",
+          "type": "string",
+          "maxLength": 2000
+         }
+        },
+        "required": [
+         "rating"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/bookings/find": {
+   "post": {
+    "tags": [
+     "Booking"
+    ],
+    "summary": "Open a booking with its reference and the lead guest's email. Sends a fresh private link",
+    "description": "Access: Anyone. Limit: 8 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "ref": {
+          "type": "string",
+          "maxLength": 20
+         },
+         "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         }
+        },
+        "required": [
+         "ref",
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/inquiries": {
+   "post": {
+    "tags": [
+     "Guests"
+    ],
+    "summary": "Contact the hotel",
+    "description": "Access: Anyone. Limit: 6 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "email": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+           }
+          ]
+         },
+         "phone": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           }
+          ]
+         },
+         "subject": {
+          "default": "",
+          "type": "string",
+          "maxLength": 160
+         },
+         "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+         },
+         "website": {
+          "type": "string",
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "name",
+         "message"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/experience-requests": {
+   "post": {
+    "tags": [
+     "Guests"
+    ],
+    "summary": "Ask about a regional experience",
+    "description": "Access: Anyone. Limit: 6 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "destinationId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "experienceId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "email": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+           }
+          ]
+         },
+         "phone": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           }
+          ]
+         },
+         "wantedOn": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string"
+           }
+          ]
+         },
+         "party": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+         },
+         "message": {
+          "default": "",
+          "type": "string",
+          "maxLength": 2000
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/event-requests": {
+   "post": {
+    "tags": [
+     "Guests"
+    ],
+    "summary": "Ask about an event or conference",
+    "description": "Access: Anyone. Limit: 6 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+         },
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "email": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+           }
+          ]
+         },
+         "phone": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           }
+          ]
+         },
+         "date": {
+          "type": "string"
+         },
+         "attendees": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+         },
+         "needs": {
+          "default": "",
+          "type": "string",
+          "maxLength": 2000
+         }
+        },
+        "required": [
+         "title",
+         "name",
+         "date",
+         "attendees"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/newsletter": {
+   "post": {
+    "tags": [
+     "Guests"
+    ],
+    "summary": "Subscribe to news",
+    "description": "Access: Anyone. Limit: 6 calls per 900 seconds per address.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "locale": {
+          "default": "en",
+          "type": "string",
+          "enum": [
+           "en",
+           "am",
+           "om"
+          ]
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/payments/webhooks/{provider}": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Signed notification from a payment provider",
+    "description": "Access: Anyone.",
+    "parameters": [
+     {
+      "name": "provider",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     }
+    }
+   }
+  },
+  "/payments/webhooks/chapa": {
+   "get": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Chapa's unsigned callback. It only prompts a check with Chapa; its contents are not trusted",
+    "description": "Access: Anyone. Limit: 60 calls per 60 seconds per address.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     }
+    }
+   }
+  },
+  "/payments/sandbox/{ref}": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Test page only: choose the outcome of a pretend payment",
+    "description": "Access: Anyone.",
+    "parameters": [
+     {
+      "name": "ref",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "outcome": {
+          "type": "string",
+          "enum": [
+           "success",
+           "failed"
+          ]
+         }
+        },
+        "required": [
+         "outcome"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    }
+   }
+  },
+  "/payments/{id}/check": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Ask the provider again about a waiting payment",
+    "description": "Access: `payments.collect` or `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/payments/{id}/review": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Approve or decline a transfer after checking the bank statement",
+    "description": "Access: `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approve": {
+          "type": "boolean"
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "approve"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/payments/{id}/refund": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Request a refund",
+    "description": "Access: `payments.collect` or `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "amount": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "amount",
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/refunds/{id}/decide": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Approve or decline a refund",
+    "description": "Access: `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approve": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "approve"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/refunds/{id}/complete": {
+   "post": {
+    "tags": [
+     "Payments"
+    ],
+    "summary": "Mark a refund as paid out",
+    "description": "Access: `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations": {
+   "get": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Search reservations (q, status, payment, from, to, page)",
+    "description": "Access: `reservations.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Create a walk-in, phone, corporate or group reservation",
+    "description": "Access: `reservations.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "checkIn": {
+          "type": "string"
+         },
+         "checkOut": {
+          "type": "string"
+         },
+         "adults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+         },
+         "children": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+         },
+         "roomTypeId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "rooms": {
+          "default": 1,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+         },
+         "roomIds": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "uuid",
+           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+         },
+         "promo": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "source": {
+          "type": "string",
+          "enum": [
+           "walk_in",
+           "phone",
+           "email",
+           "corporate",
+           "agent"
+          ]
+         },
+         "guestId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "guest": {
+          "type": "object",
+          "properties": {
+           "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+           },
+           "email": {
+            "default": "",
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               ""
+              ]
+             },
+             {
+              "type": "string",
+              "format": "email",
+              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+             }
+            ]
+           },
+           "phone": {
+            "default": "",
+            "anyOf": [
+             {
+              "type": "string",
+              "enum": [
+               ""
+              ]
+             },
+             {
+              "type": "string",
+              "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+             }
+            ]
+           },
+           "nationality": {
+            "default": "",
+            "type": "string",
+            "maxLength": 60
+           }
+          },
+          "required": [
+           "fullName"
+          ]
+         },
+         "paymentMethod": {
+          "default": "cash",
+          "type": "string",
+          "maxLength": 20
+         },
+         "specialRequests": {
+          "default": "",
+          "type": "string",
+          "maxLength": 1000
+         },
+         "eta": {
+          "default": "",
+          "type": "string",
+          "maxLength": 40
+         },
+         "corporateId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "groupName": {
+          "default": "",
+          "type": "string",
+          "maxLength": 120
+         },
+         "confirm": {
+          "default": true,
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "checkIn",
+         "checkOut",
+         "adults",
+         "roomTypeId",
+         "source",
+         "guest"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}": {
+   "patch": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Change dates, category, guests or notes",
+    "description": "Access: `reservations.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "checkIn": {
+          "type": "string"
+         },
+         "checkOut": {
+          "type": "string"
+         },
+         "adults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+         },
+         "children": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         },
+         "roomTypeId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "specialRequests": {
+          "type": "string",
+          "maxLength": 1000
+         },
+         "internalNotes": {
+          "type": "string",
+          "maxLength": 4000
+         },
+         "eta": {
+          "type": "string",
+          "maxLength": 40
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/confirm": {
+   "post": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Approve a pending reservation without online payment",
+    "description": "Access: `reservations.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/cancel": {
+   "post": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Cancel and release the rooms",
+    "description": "Access: `reservations.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/no-show": {
+   "post": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Mark as a no-show",
+    "description": "Access: `reservations.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/free-rooms": {
+   "get": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Rooms this booking could move to",
+    "description": "Access: `reservations.view`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservation-rooms/{id}/assign": {
+   "post": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Move to another room",
+    "description": "Access: `reservations.manage` or `frontdesk.use`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "roomId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "roomId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/check-in": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Check a guest in",
+    "description": "Access: `frontdesk.use`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "idType": {
+          "type": "string",
+          "enum": [
+           "passport",
+           "national_id",
+           "kebele_id",
+           "driving_licence",
+           "other"
+          ]
+         },
+         "idNumber": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "nationality": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "idVerified": {
+          "type": "boolean"
+         },
+         "note": {
+          "type": "string",
+          "maxLength": 500
+         },
+         "allowDirty": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "idVerified"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/check-out": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Check a guest out and issue the invoice",
+    "description": "Access: `frontdesk.use`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "maxLength": 500
+         },
+         "allowBalance": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/payments": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Record cash, card terminal or a checked transfer",
+    "description": "Access: `payments.collect`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "method": {
+          "type": "string",
+          "enum": [
+           "cash",
+           "card_terminal",
+           "bank_transfer",
+           "cbe_birr"
+          ]
+         },
+         "amount": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "currency": {
+          "default": "ETB",
+          "type": "string",
+          "enum": [
+           "ETB",
+           "USD",
+           "EUR",
+           "GBP"
+          ]
+         },
+         "reference": {
+          "default": "",
+          "type": "string",
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "method",
+         "amount"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/charges": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Add a charge to the guest's bill",
+    "description": "Access: `frontdesk.use`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "service",
+           "laundry",
+           "transport",
+           "event",
+           "adjustment",
+           "other"
+          ]
+         },
+         "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+         },
+         "amount": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "description",
+         "amount"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/charges/{id}/void": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Void a charge",
+    "description": "Access: `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "reason"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reservations/{id}/invoice": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Issue an invoice",
+    "description": "Access: `frontdesk.use` or `payments.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/requests/{id}": {
+   "post": {
+    "tags": [
+     "Front desk"
+    ],
+    "summary": "Answer a guest request",
+    "description": "Access: `frontdesk.use`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "approved",
+           "declined",
+           "done"
+          ]
+         },
+         "response": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/guests/{id}": {
+   "patch": {
+    "tags": [
+     "Guests"
+    ],
+    "summary": "Update a guest record",
+    "description": "Access: `reservations.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "email": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+           }
+          ]
+         },
+         "phone": {
+          "default": "",
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           },
+           {
+            "type": "string",
+            "pattern": "^\\+?[\\d\\s()-]{7,20}$"
+           }
+          ]
+         },
+         "nationality": {
+          "default": "",
+          "type": "string",
+          "maxLength": 60
+         },
+         "isVip": {
+          "type": "boolean"
+         },
+         "preferences": {
+          "default": "",
+          "type": "string",
+          "maxLength": 1000
+         },
+         "notes": {
+          "type": "string",
+          "maxLength": 2000
+         }
+        },
+        "required": [
+         "fullName",
+         "isVip"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/rooms/{id}/status": {
+   "post": {
+    "tags": [
+     "Housekeeping"
+    ],
+    "summary": "Set a room's housekeeping status",
+    "description": "Access: `housekeeping.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "clean",
+           "dirty",
+           "in_progress",
+           "inspected",
+           "maintenance",
+           "out_of_service"
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/housekeeping/tasks": {
+   "post": {
+    "tags": [
+     "Housekeeping"
+    ],
+    "summary": "Create a cleaning task",
+    "description": "Access: `housekeeping.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "roomId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "checkout_clean",
+           "stayover",
+           "deep_clean",
+           "inspection",
+           "turndown"
+          ]
+         },
+         "priority": {
+          "default": "normal",
+          "type": "string",
+          "enum": [
+           "low",
+           "normal",
+           "high",
+           "urgent"
+          ]
+         },
+         "assignedTo": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "notes": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "roomId",
+         "kind"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/housekeeping/tasks/{id}": {
+   "patch": {
+    "tags": [
+     "Housekeeping"
+    ],
+    "summary": "Start, finish, inspect or cancel a task",
+    "description": "Access: `housekeeping.work`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "in_progress",
+           "done",
+           "inspected",
+           "cancelled"
+          ]
+         },
+         "notes": {
+          "type": "string",
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/housekeeping/tasks/{id}/assign": {
+   "post": {
+    "tags": [
+     "Housekeeping"
+    ],
+    "summary": "Assign a task",
+    "description": "Access: `housekeeping.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "employeeId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "priority": {
+          "type": "string",
+          "enum": [
+           "low",
+           "normal",
+           "high",
+           "urgent"
+          ]
+         }
+        },
+        "required": [
+         "employeeId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/maintenance": {
+   "post": {
+    "tags": [
+     "Housekeeping"
+    ],
+    "summary": "Report a maintenance issue, and optionally close the room",
+    "description": "Access: `housekeeping.work` or `maintenance.manage` or `frontdesk.use`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "roomId": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "area": {
+          "default": "",
+          "type": "string",
+          "maxLength": 120
+         },
+         "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+         },
+         "description": {
+          "default": "",
+          "type": "string",
+          "maxLength": 2000
+         },
+         "priority": {
+          "default": "normal",
+          "type": "string",
+          "enum": [
+           "low",
+           "normal",
+           "high",
+           "urgent"
+          ]
+         },
+         "scheduledFor": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "closeRoomDays": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 180
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/maintenance/{id}": {
+   "patch": {
+    "tags": [
+     "Housekeeping"
+    ],
+    "summary": "Move a maintenance request along",
+    "description": "Access: `maintenance.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "in_progress",
+           "resolved",
+           "cancelled"
+          ]
+         },
+         "cost": {
+          "anyOf": [
+           {
+            "anyOf": [
+             {
+              "type": "string"
+             },
+             {
+              "type": "number"
+             }
+            ]
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/orders": {
+   "post": {
+    "tags": [
+     "Restaurant"
+    ],
+    "summary": "Open an order, or add items to one",
+    "description": "Access: `restaurant.order`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "orderId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "type": {
+          "default": "dine_in",
+          "type": "string",
+          "enum": [
+           "dine_in",
+           "takeaway",
+           "room_service"
+          ]
+         },
+         "tableId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "reservationId": {
+          "nullable": true,
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 300
+         },
+         "lines": {
+          "minItems": 1,
+          "maxItems": 60,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "menuItemId": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "qty": {
+             "type": "integer",
+             "minimum": 1,
+             "maximum": 99
+            },
+            "note": {
+             "default": "",
+             "type": "string",
+             "maxLength": 200
+            }
+           },
+           "required": [
+            "menuItemId",
+            "qty"
+           ]
+          }
+         }
+        },
+        "required": [
+         "lines"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/order-items/{id}": {
+   "patch": {
+    "tags": [
+     "Restaurant"
+    ],
+    "summary": "Move an item through the kitchen",
+    "description": "Access: `restaurant.order`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "preparing",
+           "ready",
+           "served",
+           "cancelled"
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/orders/{id}/pay": {
+   "post": {
+    "tags": [
+     "Restaurant"
+    ],
+    "summary": "Take payment for an order",
+    "description": "Access: `restaurant.order`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "method": {
+          "type": "string",
+          "enum": [
+           "cash",
+           "card_terminal",
+           "cbe_birr",
+           "bank_transfer"
+          ]
+         }
+        },
+        "required": [
+         "method"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/orders/{id}/charge": {
+   "post": {
+    "tags": [
+     "Restaurant"
+    ],
+    "summary": "Charge an order to a guest's room",
+    "description": "Access: `restaurant.charge`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reservationId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        },
+        "required": [
+         "reservationId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/menu-items/{id}/recipe": {
+   "post": {
+    "tags": [
+     "Restaurant"
+    ],
+    "summary": "Set the ingredients one portion uses",
+    "description": "Access: `restaurant.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lines": {
+          "maxItems": 40,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "itemId": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "qty": {
+             "type": "number",
+             "minimum": 0,
+             "exclusiveMinimum": true,
+             "maximum": 10000
+            }
+           },
+           "required": [
+            "itemId",
+            "qty"
+           ]
+          }
+         }
+        },
+        "required": [
+         "lines"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/inventory/move": {
+   "post": {
+    "tags": [
+     "Inventory"
+    ],
+    "summary": "Record stock in, out, waste or a count correction",
+    "description": "Access: `inventory.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "itemId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "receive",
+           "use",
+           "waste",
+           "adjust",
+           "return"
+          ]
+         },
+         "qty": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 200
+         },
+         "expiresOn": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "itemId",
+         "kind",
+         "qty"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/purchase-orders": {
+   "post": {
+    "tags": [
+     "Inventory"
+    ],
+    "summary": "Create a purchase order",
+    "description": "Access: `inventory.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "supplierId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         },
+         "expectedOn": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         },
+         "lines": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "itemId": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "qty": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            },
+            "unitCost": {
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "number"
+              }
+             ]
+            },
+            "expiresOn": {
+             "nullable": true,
+             "anyOf": [
+              {
+               "type": "string"
+              },
+              {
+               "type": "string",
+               "enum": [
+                ""
+               ]
+              }
+             ]
+            }
+           },
+           "required": [
+            "itemId",
+            "qty",
+            "unitCost"
+           ]
+          }
+         }
+        },
+        "required": [
+         "supplierId",
+         "lines"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/purchase-orders/{id}/receive": {
+   "post": {
+    "tags": [
+     "Inventory"
+    ],
+    "summary": "Receive a delivery into stock",
+    "description": "Access: `inventory.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/expenses/{id}/void": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Void an expense",
+    "description": "Access: `finance.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/finance/cash-day": {
+   "post": {
+    "tags": [
+     "Finance"
+    ],
+    "summary": "Count and close the cash drawer for a day",
+    "description": "Access: `finance.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "date": {
+          "type": "string"
+         },
+         "counted": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "note": {
+          "default": "",
+          "type": "string",
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "date",
+         "counted"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reports/daily": {
+   "get": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Daily operations report (date)",
+    "description": "Access: `reports.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/reports/performance": {
+   "get": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Occupancy, ADR and RevPAR for a period (from, to)",
+    "description": "Access: `reports.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/exports/reservations": {
+   "get": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Reservations as CSV (from, to)",
+    "description": "Access: `reports.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/exports/ledger": {
+   "get": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Every money movement as CSV (from, to)",
+    "description": "Access: `finance.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/exports/inventory": {
+   "get": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Stock list as CSV",
+    "description": "Access: `inventory.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/insights/summary": {
+   "post": {
+    "tags": [
+     "Reports"
+    ],
+    "summary": "Written summary from verified figures",
+    "description": "Access: `finance.view`. Limit: 10 calls per 600 seconds per address.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/attendance": {
+   "post": {
+    "tags": [
+     "Staff"
+    ],
+    "summary": "Clock in or out",
+    "description": "Access: Any staff login.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "employeeId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/users": {
+   "post": {
+    "tags": [
+     "Staff"
+    ],
+    "summary": "Create a staff login with a one-time password",
+    "description": "Access: `users.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "role": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "employeeId": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         }
+        },
+        "required": [
+         "email",
+         "fullName",
+         "role"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/users/{id}": {
+   "patch": {
+    "tags": [
+     "Staff"
+    ],
+    "summary": "Change a login's role, disable it or reset its password",
+    "description": "Access: `users.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "role": {
+          "type": "string",
+          "maxLength": 40
+         },
+         "isActive": {
+          "type": "boolean"
+         },
+         "resetPassword": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/roles/{key}": {
+   "patch": {
+    "tags": [
+     "Staff"
+    ],
+    "summary": "Set what a role may do",
+    "description": "Access: `users.manage`.",
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "permissions": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "dashboard.view",
+            "reservations.view",
+            "reservations.manage",
+            "frontdesk.use",
+            "guests.view",
+            "guests.sensitive",
+            "payments.collect",
+            "payments.manage",
+            "finance.view",
+            "finance.manage",
+            "rooms.manage",
+            "housekeeping.view",
+            "housekeeping.work",
+            "housekeeping.manage",
+            "maintenance.manage",
+            "staff.view",
+            "staff.manage",
+            "restaurant.order",
+            "restaurant.charge",
+            "restaurant.manage",
+            "inventory.view",
+            "inventory.manage",
+            "marketing.manage",
+            "content.manage",
+            "inquiries.manage",
+            "reports.view",
+            "settings.manage",
+            "users.manage",
+            "audit.view"
+           ]
+          }
+         }
+        },
+        "required": [
+         "permissions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/media": {
+   "post": {
+    "tags": [
+     "Marketing"
+    ],
+    "summary": "Upload a photo, video or PDF (multipart: file, title, origin)",
+    "description": "Access: `marketing.manage` or `content.manage` or `rooms.manage`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/media/{id}": {
+   "delete": {
+    "tags": [
+     "Marketing"
+    ],
+    "summary": "Remove a file from the library",
+    "description": "Access: `marketing.manage` or `content.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/marketing/posts": {
+   "post": {
+    "tags": [
+     "Marketing"
+    ],
+    "summary": "Draft or schedule a post",
+    "description": "Access: `marketing.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+         },
+         "caption": {
+          "default": "",
+          "type": "string",
+          "maxLength": 2200
+         },
+         "platforms": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "instagram",
+            "facebook",
+            "tiktok",
+            "youtube"
+           ]
+          }
+         },
+         "campaignId": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "mediaId": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "scheduledAt": {
+          "nullable": true,
+          "type": "string"
+         },
+         "status": {
+          "default": "draft",
+          "type": "string",
+          "enum": [
+           "draft",
+           "scheduled",
+           "published"
+          ]
+         }
+        },
+        "required": [
+         "title",
+         "platforms"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/marketing/posts/{id}": {
+   "patch": {
+    "tags": [
+     "Marketing"
+    ],
+    "summary": "Edit a post, or mark it as posted by hand",
+    "description": "Access: `marketing.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+         },
+         "caption": {
+          "default": "",
+          "type": "string",
+          "maxLength": 2200
+         },
+         "platforms": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "instagram",
+            "facebook",
+            "tiktok",
+            "youtube"
+           ]
+          }
+         },
+         "campaignId": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "mediaId": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+           },
+           {
+            "type": "string",
+            "enum": [
+             ""
+            ]
+           }
+          ]
+         },
+         "scheduledAt": {
+          "nullable": true,
+          "type": "string"
+         },
+         "status": {
+          "default": "draft",
+          "type": "string",
+          "enum": [
+           "draft",
+           "scheduled",
+           "published"
+          ]
+         }
+        },
+        "required": [
+         "title",
+         "platforms"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Marketing"
+    ],
+    "summary": "Delete a post",
+    "description": "Access: `marketing.manage`.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/marketing/publish-due": {
+   "post": {
+    "tags": [
+     "Marketing"
+    ],
+    "summary": "Publish anything whose time has come",
+    "description": "Access: `marketing.manage`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/settings/{key}": {
+   "patch": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Change a group of hotel settings",
+    "description": "Access: `settings.manage`.",
+    "parameters": [
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/templates": {
+   "patch": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Edit a guest message",
+    "description": "Access: `settings.manage`.",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "channel": {
+          "type": "string",
+          "enum": [
+           "email",
+           "sms",
+           "whatsapp"
+          ]
+         },
+         "locale": {
+          "type": "string",
+          "enum": [
+           "en",
+           "am",
+           "om"
+          ]
+         },
+         "subject": {
+          "default": "",
+          "type": "string",
+          "maxLength": 200
+         },
+         "body": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5000
+         },
+         "isReviewed": {
+          "default": false,
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "key",
+         "channel",
+         "locale",
+         "body"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/jobs/{name}": {
+   "post": {
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Run a scheduled job now",
+    "description": "Access: `settings.manage`.",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/notifications": {
+   "get": {
+    "tags": [
+     "Notifications"
+    ],
+    "summary": "Your notifications",
+    "description": "Access: Any staff login.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/notifications/read": {
+   "post": {
+    "tags": [
+     "Notifications"
+    ],
+    "summary": "Mark all as read",
+    "description": "Access: Any staff login.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/search": {
+   "get": {
+    "tags": [
+     "Reservations"
+    ],
+    "summary": "Quick search across bookings, guests and rooms (q)",
+    "description": "Access: `reservations.view`.",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/manage/{resource}": {
+   "get": {
+    "tags": [
+     "Managed lists"
+    ],
+    "summary": "List records. Resources: room-types, rooms, room-amenities, seasonal-rates, corporate-accounts, employees, departments, shifts, leave-requests, performance-reviews, menu-categories, menu-items, restaurant-tables, suppliers, inventory-items, expenses, other-income, fx-rates, coupons, promotions, campaigns, post-templates, social-accounts, destinations, tour-operators, experiences, inquiries, experience-requests, event-spaces, event-bookings, reviews, lost-and-found",
+    "description": "Access: Any staff login.",
+    "parameters": [
+     {
+      "name": "resource",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Managed lists"
+    ],
+    "summary": "Add a record",
+    "description": "Access: Any staff login.",
+    "parameters": [
+     {
+      "name": "resource",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/manage/{resource}/{rowId}": {
+   "patch": {
+    "tags": [
+     "Managed lists"
+    ],
+    "summary": "Edit a record",
+    "description": "Access: Any staff login.",
+    "parameters": [
+     {
+      "name": "resource",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "rowId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "additionalProperties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     },
+     "422": {
+      "description": "A field is not valid. See fields"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Managed lists"
+    ],
+    "summary": "Delete a record that nothing else depends on",
+    "description": "Access: Any staff login.",
+    "parameters": [
+     {
+      "name": "resource",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "rowId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in"
+     },
+     "403": {
+      "description": "Not allowed for this role"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  }
+ }
+}
