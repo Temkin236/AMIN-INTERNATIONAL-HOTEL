@@ -11,6 +11,8 @@ import { Contours, Photo } from "@/components/site/bits";
 import { TerrainHero } from "@/components/site/hero";
 import { BookingBar } from "@/components/site/booking-bar";
 import { RoomCard } from "@/components/site/room";
+import { House } from "@/components/site/house";
+import { hotelPhotos } from "@/content/links";
 import { Facilities } from "@/components/site/facilities";
 
 type P = { params: Promise<{ locale: string }> };
@@ -20,6 +22,8 @@ export default async function Home({ params }: P) {
   const { l, t } = await loc(params);
   const [s, rooms, dests, deals, reviews, pics] = await Promise.all([getSettings(), publicRooms(), destinations(), offers(), publishedReviews(), media()]);
   const coffee = pics.find((m) => /coffee/i.test(m.title)), land = pics.filter((m) => m.origin === "regional" && m !== coffee);
+  // A real photograph of the front takes over from the drawing as soon as the hotel adds one with "front" in its title.
+  const front = pics.find((m) => m.origin === "hotel" && /\bfront\b/i.test(m.title));
   const ld = { "@context": "https://schema.org", "@type": "Hotel", name: s.hotel.name, url: process.env.APP_URL, address: { "@type": "PostalAddress", addressLocality: "Jinka", addressRegion: "South Ethiopia Regional State", addressCountry: "ET" }, ...(s.hotel.phone && { telephone: s.hotel.phone }), geo: { "@type": "GeoCoordinates", latitude: s.hotel.lat, longitude: s.hotel.lng }, ...(s.hotel.confirmed && { checkinTime: s.hotel.checkInTime, checkoutTime: s.hotel.checkOutTime }) };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
@@ -39,6 +43,16 @@ export default async function Home({ params }: P) {
     <section className="wrap grid gap-10 py-20 md:py-32 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
       <h2 className="rise text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.1] text-forest-900">{t.home.introTitle}</h2>
       <div className="rise lg:pt-3"><p className="measure text-lg leading-8">{t.home.introText}</p><Link href={href(l, "/about")} className="link mt-6 inline-block py-1 font-medium">{t.about.title}</Link></div>
+    </section>
+
+    <section className="rise relative isolate overflow-hidden bg-forest-950 text-ivory">
+      <Image src="/terrain/stills/landscapes.webp" alt="" fill sizes="100vw" className="-z-20 object-cover opacity-55" /><div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-b from-forest-950 via-forest-950/35 to-forest-950" />
+      <div className="wrap grid items-end gap-x-16 lg:grid-cols-[1fr_1.05fr]">
+        <div className="pb-4 pt-20 lg:self-center lg:py-28"><h2 className="text-[clamp(2.3rem,5vw,4.4rem)] leading-[1.06]">{t.house.title}</h2><p className="measure mt-6 text-lg leading-8 text-ivory/90">{t.house.text}</p>
+          <div className="mt-8 flex flex-wrap gap-3"><a href={hotelPhotos.maps} target="_blank" rel="noopener" className="btn btn-gold">{t.house.photos}</a><a href={hotelPhotos.opening} target="_blank" rel="noopener" className="btn btn-line">{t.house.opening}</a></div></div>
+        {front ? <Photo m={front} l={l} t={t} sizes="(min-width:1024px) 50vw, 100vw" ratio="aspect-[4/5]" className="my-12 lg:my-20" /> : <figure className="mt-8 lg:pt-16"><House label={t.house.alt} className="mx-auto block w-full max-w-[42rem]" /><figcaption className="py-3 text-center text-xs text-ivory/75">{t.house.note}</figcaption></figure>}
+      </div>
+      <div className="border-t border-gold/35 bg-forest-950/80"><dl className="wrap grid grid-cols-2 lg:grid-cols-4">{t.house.facts.map(([n, x], i) => <div key={n} className={`flex flex-col-reverse justify-end py-8 pr-5 ${i % 2 ? "border-l border-gold/25 pl-5" : ""} ${i > 1 ? "border-t border-gold/25 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:pl-5" : ""}`}><dt className="mt-1 max-w-52 text-sm leading-6 text-ivory/80">{x}</dt><dd className="display text-3xl text-gold-light md:text-4xl">{n}</dd></div>)}</dl></div>
     </section>
 
     <section className="bg-paper py-20 md:py-28"><div className="wrap">
