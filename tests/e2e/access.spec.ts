@@ -1,0 +1,6 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { staff } from "./helpers";
+const scan = async (page: any, urls: string[]) => { const all: string[] = []; for (const u of urls) { await page.goto(u); await page.waitForTimeout(900); const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); for (const v of r.violations) all.push(`${u} ${v.id} (${v.nodes.length}) ${v.nodes[0].html.slice(0, 140)} ${(v.nodes[0].any[0]?.message ?? "").slice(0, 160)}`); } return all; };
+test("public pages pass the WCAG AA rules that a machine can check", async ({ page }) => { test.setTimeout(90_000); expect(await scan(page, ["/", "/am", "/rooms", "/discover", "/contact", "/restaurant", "/book", "/booking/find", "/account/register"])).toEqual([]); });
+test("dashboard pages pass the WCAG AA rules that a machine can check", async ({ page }) => { test.setTimeout(90_000); await staff(page, "general.manager"); expect(await scan(page, ["/admin", "/admin/frontdesk", "/admin/reservations", "/admin/calendar", "/admin/housekeeping", "/admin/restaurant", "/admin/finance", "/admin/reports", "/admin/marketing", "/admin/settings"])).toEqual([]); });
