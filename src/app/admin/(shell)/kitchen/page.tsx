@@ -1,0 +1,15 @@
+import clsx from "clsx";
+import { gate } from "@/server/gate";
+import { sql } from "@/server/db";
+import { fmtTime } from "@/lib/dates";
+import { words } from "@/lib/words";
+import { Page, Tabs } from "@/components/admin/ui";
+import { Act, AutoRefresh } from "@/components/admin/act";
+export const metadata = { title: "Kitchen" };
+export default async function Kitchen({ searchParams }: { searchParams: Promise<{ station?: string }> }) {
+  await gate("restaurant.order"); const { station } = await searchParams, st = ["kitchen", "bar", "coffee"].includes(station ?? "") ? station! : "";
+  const rows = await sql`select i.id, i.name, i.qty, i.note, i.status, i.station, i.sent_at, extract(epoch from now() - i.sent_at)::int / 60 as mins, o.number, o.type, t.name as table_name, (select string_agg(rm.number, ', ') from reservation_rooms rr join rooms rm on rm.id = rr.room_id where rr.reservation_id = o.reservation_id and rr.active) as room from restaurant_order_items i join restaurant_orders o on o.id = i.order_id left join restaurant_tables t on t.id = o.table_id
+    where o.status in ('open','in_kitchen','ready','served') and i.status in ('new','preparing','ready') and (${st} = '' or i.station = ${st}) order by i.sent_at`;
+  return <Page title="Kitchen" intro="Oldest first. The screen refreshes by itself."><AutoRefresh seconds={12} /><Tabs on={"/admin/kitchen" + (st && `?station=${st}`)} items={[["/admin/kitchen", "Everything"], ["/admin/kitchen?station=kitchen", "Kitchen"], ["/admin/kitchen?station=bar", "Bar"], ["/admin/kitchen?station=coffee", "Coffee"]]} />
+    <div className="grid gap-6 lg:grid-cols-3">{([["new", "New", "preparing", "Start"], ["preparing", "Being made", "ready", "Ready"], ["ready", "Ready to serve", "served", "Served"]] as const).map(([k, title, next, label]) => { const xs = rows.filter((r) => r.status === k); return <section key={k}><h2 className="mb-3 flex justify-between border-b-2 border-forest-900 pb-2 text-xl">{title}<span className="tabular-nums">{xs.length}</span></h2><ul className="space-y-3">{xs.map((r) => <li key={r.id} className={clsx("border border-(--color-line) bg-white p-4", r.mins >= 20 && k !== "ready" && "!border-terra")}><div className="flex justify-between text-sm text-ink-soft"><span>{r.table_name ?? (r.type === "room_service" ? `Room ${r.room ?? ""}` : "Takeaway")}, #{r.number}</span><span className={clsx(r.mins >= 20 && k !== "ready" && "font-semibold text-terra-dark")}>{fmtTime(r.sent_at)}, {r.mins} min</span></div><p className="mt-1 text-xl font-semibold">{r.qty} × {r.name}</p>{r.note && <p className="mt-1 bg-gold/20 px-2 py-1">{r.note}</p>}<div className="mt-3 flex items-center justify-between"><span className="text-sm text-ink-soft">{words(r.station)}</span><Act to={`/order-items/${r.id}`} method="PATCH" body={{ status: next }} ok={label} className="btn btn-forest btn-sm">{label}</Act></div></li>)}{!xs.length && <li className="py-6 text-center text-ink-soft">Nothing here</li>}</ul></section>; })}</div></Page>;
+}
