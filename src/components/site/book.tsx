@@ -1,4 +1,5 @@
 "use client";
+import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
@@ -27,7 +28,8 @@ export function Book({ l, t, methods, cards, usd, billing, who }: { l: Loc; t: D
     const q = new URLSearchParams(location.search), b = blankSearch(), n = (k: string, d: number) => { const v = Number(q.get(k)); return q.get(k) !== null && Number.isInteger(v) && v >= 0 ? v : d; }, a = q.get("checkIn") ?? "", z = q.get("checkOut") ?? "";
     setWant(q.get("room")); void search({ ...b, ...(isDate(a) && isDate(z) ? { checkIn: a, checkOut: z } : {}), adults: n("adults", 2) || 1, children: n("children", 0), rooms: n("rooms", 1) || 1, promo: q.get("promo") ?? "" });
   }, []); // eslint-disable-line
-  const choose = (r: Row) => { setPick(r); setTimeout(() => { form.current?.scrollIntoView({ behavior: "smooth", block: "start" }); form.current?.querySelector("input")?.focus({ preventScroll: true }); }, 50); };
+  // The cursor moves at once, not after a delay: a late move would steal it from a guest who has already started typing.
+  const choose = (r: Row) => { flushSync(() => setPick(r)); form.current?.querySelector("input")?.focus({ preventScroll: true }); form.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const step = pick ? 2 : rows?.length ? 1 : 0, sorted = rows && [...rows].sort((a, b) => Number(b.available) - Number(a.available) || Number(b.roomType.slug === want) - Number(a.roomType.slug === want));
   if (link) return <div className="wrap py-24"><div role="alert" className="border-l-2 border-terra bg-paper p-8"><p className="text-lg">{link.error}</p><a href={href(l, link.link)} className="btn btn-forest mt-6">{t.booking.title}</a></div></div>;
   return <>
