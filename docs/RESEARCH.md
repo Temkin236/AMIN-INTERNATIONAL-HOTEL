@@ -18,7 +18,7 @@ Checked 30 December 2026. Private individuals are not named here.
 
 Google's AI summary was not used as a source. It linked the hotel's name to the website of Jinka Resort, a different hotel.
 
-**Photographs exist but are not on the site.** Nobody has given permission to reuse them, and Google Maps marks them as possibly subject to copyright. With a written yes from the owner, add them in Photo library with the photographer's name.
+**Photographs exist but are not on the site.** Nobody has given permission to reuse them, and Google Maps marks them as possibly subject to copyright. The site links to the Google Maps listing and the opening post instead. With a written yes from the person who took them, add them in Photo library with the photographer's name.
 
 | Photographs | Who to ask |
 |---|---|
@@ -52,6 +52,8 @@ Every image on the site. The live version is the Image credits page, and new upl
 | `mago-sign.jpg` | Park welcome board, 13 July 2016 | Richard Mortel | [Commons](https://commons.wikimedia.org/wiki/File:Mago_National_Park_(1)_(29259063045).jpg) | CC BY 2.0 | Resized |
 | `coffee-barley.jpg` | Roasted barley served with coffee, Addis Ababa, 29 November 2022 | ProtoplasmaKid | [Commons](https://commons.wikimedia.org/wiki/File:Coffee_ceremony_of_Ethiopia_and_Eritrea_2.jpg) | CC BY-SA 4.0 | Resized |
 | `public/terrain/*` | 3D relief and contour lines | Made for this site | [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), Natural Earth | Open data, credited on the site | Rendered |
+| `src/components/site/house.tsx`, `House` | The street front at dusk, not to scale | Made for this site | Original drawing in code, based on the storeys, gold crown, blue glass and curved balconies seen in public pictures. No picture was copied or traced | Belongs to the project | None |
+| `src/components/site/house.tsx`, `RoomArt` | Imagined rooms, with the number of beds in each room type | Made for this site | Original drawing in code | Belongs to the project | None |
 | `public/brand/*` | Logo proposal | Made for this site | Original | Belongs to the project | None |
 
 A photograph whose author or licence could not be read from its source page was left out. No photograph shows an identifiable person. **None shows the hotel**, and each regional caption says so.
