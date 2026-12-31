@@ -18,8 +18,8 @@
 | Existing logo and colours | A new proposal is in use |
 | Room categories, rooms, prices, photographs | Samples, marked Sample |
 | Restaurant menu | Samples, marked Sample |
-| Facilities | Rooms, food, meeting hall and bank, from public posts. Wi-Fi, parking, generator and pickup are not claimed |
-| Three-star grade | Claimed in public posts. No official grading found, so it is left off the site |
+| Facilities | Rooms, food, meeting hall and bank from public posts. Lift, lobby and room contents from a public video. Wi-Fi, parking, generator and pickup are not claimed |
+| Three-star grade | Shown on the hotel's own roof sign and in public posts. No official grading found, so it is left off the site |
 | Check-in 14:00, check-out 12:00 | Common practice, not confirmed |
 | Service charge 10%, VAT 15%, full prepayment, 48-hour cancellation | Defaults, not confirmed |
 | Tour operators and excursions | None listed. Guests can only send a request |
