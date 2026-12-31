@@ -1,0 +1,22 @@
+import Link from "next/link";
+import clsx from "clsx";
+import { gate } from "@/server/gate";
+import { sql } from "@/server/db";
+import { addDays, fmtDate, isDate, nightsBetween, today } from "@/lib/dates";
+import { Page } from "@/components/admin/ui";
+export const metadata = { title: "Room calendar" };
+const look: Record<string, string> = { pending: "bg-[#fbeecb] text-[#5e4004] border-[#c08a12]", confirmed: "bg-[#dcece2] text-[#0d5139] border-[#0f7a55]", checked_in: "bg-forest-700 text-ivory border-forest-900", checked_out: "bg-[#eae7dd] text-[#55574f] border-[#a8946a]", block: "bg-[repeating-linear-gradient(45deg,#f3d3c5,#f3d3c5_6px,#f9e6dd_6px,#f9e6dd_12px)] text-[#7a2c0f] border-terra" };
+export default async function Calendar({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const u = await gate("reservations.view"), q = await searchParams, start = q.from && isDate(q.from) ? q.from : addDays(today(), -1), N = 14, end = addDays(start, N), days = Array.from({ length: N }, (_, i) => addDays(start, i));
+  const rooms = await sql`select r.id, r.number, r.floor, t.name->>'en' as type from rooms r join room_types t on t.id = r.room_type_id where r.is_active order by r.floor, r.number`;
+  const bars = await sql`select rr.room_id, rr.check_in as a, rr.check_out as b, r.status as kind, g.full_name as label, '/admin/reservations/' || r.id as href from reservation_rooms rr join reservations r on r.id = rr.reservation_id join guests g on g.id = r.guest_id where rr.active and r.status not in ('cancelled','no_show') and rr.check_in < ${end} and rr.check_out > ${start}
+    union all select room_id, starts_on, ends_on, 'block', reason, '/admin/maintenance' from room_blocks where active and starts_on < ${end} and ends_on > ${start}`;
+  return <Page title="Room calendar" intro={`${fmtDate(start)} to ${fmtDate(addDays(end, -1))}`} actions={<><Link className="btn btn-line btn-sm" href={`?from=${addDays(start, -N)}`}>Earlier</Link><Link className="btn btn-line btn-sm" href="?">Today</Link><Link className="btn btn-line btn-sm" href={`?from=${end}`}>Later</Link></>}>
+    <div className="flex flex-wrap gap-4 text-sm">{[["confirmed", "Confirmed"], ["checked_in", "In the hotel"], ["pending", "Pending"], ["checked_out", "Left"], ["block", "Closed for repair"]].map(([k, l]) => <span key={k} className="flex items-center gap-2"><span className={clsx("h-4 w-6 border-l-4", look[k])} />{l}</span>)}</div>
+    <div className="relative overflow-x-auto border border-(--color-line) bg-white"><div role="table" aria-label="Rooms by night" className="min-w-[68rem]">
+      <div role="row" className="grid border-b border-(--color-line)" style={{ gridTemplateColumns: `9rem repeat(${N}, minmax(4rem,1fr))` }}><div role="columnheader" className="sticky left-0 z-10 bg-white px-4 py-3 text-sm font-semibold">Room</div>{days.map((d) => <div role="columnheader" key={d} className={clsx("border-l border-(--color-line) py-2 text-center text-sm", d === today() && "bg-gold/25 font-semibold")}><span className="block text-ink-soft">{fmtDate(d, { weekday: "short" })}</span>{fmtDate(d, { day: "numeric", month: "short" })}</div>)}</div>
+      {rooms.map((r) => <div role="row" key={r.id} className="relative grid h-12 border-b border-(--color-line) last:border-0" style={{ gridTemplateColumns: `9rem repeat(${N}, minmax(4rem,1fr))` }}><div role="rowheader" className="sticky left-0 z-10 col-start-1 row-start-1 flex flex-col justify-center bg-white px-4 leading-tight"><span className="font-semibold">{r.number}</span><span className="truncate text-xs text-ink-soft">{r.type}</span></div>
+        {days.map((d, i) => <div role="cell" key={d} style={{ gridColumn: i + 2 }} className={clsx("row-start-1 border-l border-(--color-line)", d === today() && "bg-gold/10")} />)}
+        {bars.filter((b) => b.room_id === r.id).map((b, i) => { const a = Math.max(0, nightsBetween(start, b.a)), z = Math.min(N, nightsBetween(start, b.b)), label = u.can("guests.view") || b.kind === "block" ? b.label : "Booked"; return <div role="cell" key={i} style={{ gridColumn: `${a + 2} / ${z + 2}` }} className="row-start-1 flex min-w-0"><Link href={b.href} title={`${label}, ${fmtDate(b.a)} to ${fmtDate(b.b)}`} className={clsx("mx-0.5 my-1.5 flex min-w-0 flex-1 items-center truncate border-l-4 px-2 text-sm hover:brightness-95", look[b.kind])}><span className="truncate">{label}</span></Link></div>; })}</div>)}
+    </div></div></Page>;
+}
