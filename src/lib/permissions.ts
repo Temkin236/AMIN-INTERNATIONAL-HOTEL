@@ -1,0 +1,47 @@
+export const PERMISSIONS = {
+  "dashboard.view": "See the operations overview",
+  "reservations.view": "See reservations",
+  "reservations.manage": "Create, change, confirm and cancel reservations",
+  "frontdesk.use": "Check guests in and out and handle requests",
+  "guests.view": "See guest names and contact details",
+  "guests.sensitive": "See guest identity documents and private notes",
+  "payments.collect": "Take payments at the desk",
+  "payments.manage": "Approve transfers and refunds",
+  "finance.view": "See revenue, expenses and financial reports",
+  "finance.manage": "Record expenses, income and close the cash day",
+  "rooms.manage": "Manage rooms, categories, rates and blocks",
+  "housekeeping.view": "See the room-status board",
+  "housekeeping.work": "Update own cleaning tasks",
+  "housekeeping.manage": "Create, assign and inspect cleaning tasks",
+  "maintenance.manage": "Manage maintenance requests",
+  "staff.view": "See employees, shifts and attendance",
+  "staff.manage": "Manage employees, shifts, leave and reviews",
+  "restaurant.order": "Take orders and use the kitchen queue",
+  "restaurant.charge": "Charge an order to a guest's room",
+  "restaurant.manage": "Manage menu, tables and restaurant sales",
+  "inventory.view": "See stock levels",
+  "inventory.manage": "Move stock and manage suppliers and purchase orders",
+  "marketing.manage": "Manage campaigns, posts, media, offers and coupons",
+  "content.manage": "Edit website content and translations",
+  "inquiries.manage": "Answer inquiries, events and experience requests",
+  "reports.view": "See and export operational reports",
+  "settings.manage": "Change hotel settings and templates",
+  "users.manage": "Manage staff logins and roles",
+  "audit.view": "Read the audit log",
+} as const;
+export type Permission = keyof typeof PERMISSIONS;
+const all = Object.keys(PERMISSIONS) as Permission[];
+const without = (...x: Permission[]) => all.filter((p) => !x.includes(p));
+
+export const ROLES: { key: string; name: string; description: string; permissions: Permission[] }[] = [
+  { key: "super_admin", name: "Super Administrator", description: "Full control, including logins and roles", permissions: all },
+  { key: "owner", name: "Hotel Owner", description: "Sees everything; does not manage logins", permissions: without("users.manage") },
+  { key: "general_manager", name: "General Manager", description: "Runs daily operations", permissions: without("users.manage") },
+  { key: "receptionist", name: "Receptionist", description: "Front desk", permissions: ["dashboard.view", "reservations.view", "reservations.manage", "frontdesk.use", "guests.view", "guests.sensitive", "payments.collect", "housekeeping.view", "inquiries.manage", "restaurant.charge"] },
+  { key: "accountant", name: "Accountant", description: "Payments and books", permissions: ["dashboard.view", "reservations.view", "guests.view", "payments.collect", "payments.manage", "finance.view", "finance.manage", "inventory.view", "reports.view"] },
+  { key: "housekeeping_manager", name: "Housekeeping Manager", description: "Cleaning and maintenance", permissions: ["housekeeping.view", "housekeeping.work", "housekeeping.manage", "maintenance.manage", "inventory.view"] },
+  { key: "housekeeping_staff", name: "Housekeeping Staff", description: "Own cleaning tasks", permissions: ["housekeeping.view", "housekeeping.work"] },
+  { key: "restaurant_manager", name: "Restaurant Manager", description: "Menu, orders and sales", permissions: ["restaurant.order", "restaurant.charge", "restaurant.manage", "payments.collect", "inventory.view", "inventory.manage"] },
+  { key: "restaurant_staff", name: "Restaurant Staff", description: "Orders and kitchen", permissions: ["restaurant.order", "restaurant.charge"] },
+  { key: "inventory_manager", name: "Inventory Manager", description: "Stock and purchasing", permissions: ["inventory.view", "inventory.manage"] },
+];
