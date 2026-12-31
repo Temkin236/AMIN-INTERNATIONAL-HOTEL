@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "@fontsource/marcellus/latin-400.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
+@import "@fontsource-variable/noto-sans-ethiopic/index.css";
+@import "@fontsource-variable/noto-serif-ethiopic/index.css";
+
+@theme {
+  --color-forest-950: #0a211a; --color-forest-900: #0d2b22; --color-forest-800: #133a2e; --color-forest-700: #1b4d3d; --color-forest-600: #27654f; --color-forest-100: #dfe8df;
+  --color-ivory: #f8f3e6; --color-paper: #fdfaf2; --color-sand-200: #ece1c8; --color-sand-300: #dccda9; --color-sand-500: #a8946a;
+  --color-gold: #c8a35a; --color-gold-light: #e4c987; --color-gold-dark: #83611f;
+  --color-terra: #a94c2a; --color-terra-dark: #8a3b1f; --color-ink: #1f2723; --color-ink-soft: #55605a;
+  --font-display: "Marcellus", "Noto Serif Ethiopic Variable", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+  --ease-lift: cubic-bezier(.2,.7,.2,1);
+}
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-ivory); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 400; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  :lang(am) h1, :lang(am) h2, :lang(am) h3, :lang(am) .display { line-height: 1.35; letter-spacing: 0; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+  button:not(:disabled), [role=button], summary, select { cursor: pointer; }
+  ::selection { background: var(--color-gold-light); color: var(--color-forest-950); }
+  input[type=date], input[type=datetime-local] { min-height: 1.5em; }
+  table { font-variant-numeric: tabular-nums; }
+}
+@utility wrap { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3.5rem); }
+@utility measure { max-width: 62ch; }
+@utility btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3rem; padding: .7rem 1.6rem; font-weight: 600; font-size: .95rem; white-space: nowrap;
+  transition: background-color .25s, color .25s, border-color .25s; border: 1px solid transparent;
+  &:disabled { opacity: .55; }
+}
+@utility btn-gold { background: var(--color-gold); color: var(--color-forest-950); &:hover:not(:disabled) { background: var(--color-gold-light); } }
+@utility btn-forest { background: var(--color-forest-900); color: var(--color-ivory); &:hover:not(:disabled) { background: var(--color-forest-700); } }
+@utility btn-line { border-color: currentColor; &:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); } }
+@utility link { text-decoration: underline; text-decoration-color: var(--color-gold); text-underline-offset: .3em; text-decoration-thickness: 1px; &:hover { text-decoration-thickness: 2px; } }
+@utility field {
+  width: 100%; min-height: 3rem; padding: .65rem .85rem; background: #fff; border: 1px solid var(--color-sand-300); font: inherit; color: var(--color-ink);
+  &:focus { border-color: var(--color-forest-700); outline: 2px solid color-mix(in srgb, var(--color-forest-700) 25%, transparent); outline-offset: 0; }
+  &[aria-invalid=true] { border-color: var(--color-terra); }
+}
+/* The one motion idea on the public site: things settle upward into place, once. */
+.rise { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease-lift), transform .9s var(--ease-lift); }
+.rise.in, .no-js .rise { opacity: 1; transform: none; }
+.photo { overflow: hidden; } .photo img { transition: transform 1.4s var(--ease-lift); } .photo:hover img { transform: scale(1.035); }
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .rise { opacity: 1; transform: none; } @view-transition { navigation: none; } }
+@media print { .no-print { display: none !important; } body { background: #fff; } }
+/* Staff dashboard: same colours, denser. */
+@utility btn-sm { min-height: 2.5rem !important; padding: .35rem 1rem !important; font-size: .9rem !important; }
+.adm { --color-line: #e3ded0; background: #f7f5ef; }
+.adm .field { min-height: 2.6rem; padding: .45rem .7rem; border-color: #cfc8b4; }
+.adm table.t { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.adm table.t th { text-align: left; font-weight: 600; font-size: .82rem; color: var(--color-ink-soft); padding: .65rem .9rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+.adm table.t td { padding: .7rem .9rem; border-bottom: 1px solid var(--color-line); vertical-align: top; }
+.adm table.t tbody tr:last-child td { border-bottom: 0; } .adm table.t tbody tr:hover td { background: #fbfaf5; }
+.adm table.t .n { text-align: right; white-space: nowrap; }
+dialog::backdrop { background: rgb(10 33 26 / .55); }
+dialog[open] { animation: rise-in .25s var(--ease-lift); } @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
