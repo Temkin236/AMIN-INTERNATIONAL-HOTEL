@@ -1,0 +1,4 @@
+"use client";
+import { ApiForm, F, Submit } from "@/components/ui/form";
+export const Login = () => <ApiForm to="/auth/login" onDone={(d) => location.assign(d.kind === "staff" ? "/admin" : "/account")} className="grid gap-5"><F name="email" type="email" label="Email" autoComplete="username" /><F name="password" type="password" label="Password" autoComplete="current-password" /><Submit wait="One moment">Sign in</Submit></ApiForm>;
+export const NewPassword = () => <ApiForm to="/auth/password" onDone={() => location.assign("/admin")} className="grid gap-5"><F name="current" type="password" label="Current password" autoComplete="current-password" /><F name="password" type="password" label="New password" help="At least 10 characters" autoComplete="new-password" /><Submit>Save password</Submit></ApiForm>;

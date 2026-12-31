@@ -1,0 +1,2 @@
+"use client";
+export default function Err({ reset }: { reset: () => void }) { return <div className="mx-auto max-w-xl px-6 py-24 text-center"><h1 className="text-3xl text-forest-900">This page could not load</h1><p className="mt-3 text-ink-soft">Nothing was lost. Try again, and tell a manager if it keeps happening.</p><button onClick={reset} className="btn btn-forest mt-7">Try again</button></div>; }

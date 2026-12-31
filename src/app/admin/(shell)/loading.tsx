@@ -1,0 +1,1 @@
+export default function Loading() { return <div aria-busy="true" aria-label="Loading" className="mx-auto max-w-[96rem] animate-pulse px-4 pt-7 md:px-8"><div className="h-9 w-56 bg-[#e8e3d4]" /><div className="mt-8 h-24 bg-[#eeeade]" /><div className="mt-8 h-96 bg-[#eeeade]" /></div>; }
