@@ -1,6 +1,6 @@
 # Going live
 
-Nothing has been put on the public internet. These are the steps.
+A demonstration copy is online with sample data and pretend payments. These are the steps for the real site.
 
 ## Before the first guest
 

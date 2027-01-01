@@ -26,7 +26,7 @@
   <img alt="English, Amharic, Afaan Oromo" src="https://img.shields.io/badge/languages-EN%20%C2%B7%20%E1%8A%A0%E1%88%9B%20%C2%B7%20OM-c6a052">
 </p>
 
-> **Status: ready to try, not yet live.** Room types, prices and dishes are samples and are marked *Sample* on every page. No photograph on the site shows the hotel: the building and the rooms are 3D designs, and say so. The guests and figures in the pictures below are invented.
+> **Status: a [demonstration copy](https://amin-international-hotel.vercel.app) is online, with sample data and pretend payments. Not yet open to real guests.** Room types, prices and dishes are samples and are marked *Sample* on every page. No photograph on the site shows the hotel: the building and the rooms are 3D designs, and say so. The guests and figures in the pictures below are invented.
 
 ## Why it is different
 
