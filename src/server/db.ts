@@ -5,10 +5,12 @@ const globalForDb = globalThis as unknown as { __sql?: postgres.Sql };
 function connect() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set. See docs/ENVIRONMENT.md.");
+  const pooled = /pooler\.supabase\.com:6543|pgbouncer=true/.test(url);
   return postgres(url, {
     max: Number(process.env.DATABASE_POOL ?? 10),
-    // Supabase's transaction pooler does not support prepared statements.
-    prepare: !/pooler\.supabase\.com:6543|pgbouncer=true/.test(url),
+    // Supabase's transaction pooler has no prepared statements, and never answers when several queries share a connection at once.
+    // The time limit turns a stalled connection into an error and a fresh connection, instead of a page that hangs.
+    ...(pooled ? { prepare: false, max_pipeline: 1, query_timeout: 20 } : {}),
     idle_timeout: 30,
     // The hotel works in one time zone; "today" must mean today in Jinka.
     connection: { TimeZone: "Africa/Addis_Ababa" },

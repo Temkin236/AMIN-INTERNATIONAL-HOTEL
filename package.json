@@ -18,6 +18,7 @@
     "db:backup": "bash scripts/backup.sh",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "smoke": "tsx scripts/smoke.ts",
     "docs:api": "tsx scripts/openapi.ts"
   },
   "dependencies": {

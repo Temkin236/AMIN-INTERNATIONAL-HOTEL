@@ -41,6 +41,8 @@ The proxy must **replace** `X-Forwarded-For` with the visitor's real address and
 15 2 * * *   cd /srv/hotel && npm run db:backup
 ```
 
+`npm run smoke` after a build opens the pages against the real database and fails if one hangs. On Vercel, add it to the end of the build command.
+
 ## Updating
 
 Back up, deploy to a test copy, run the tests, then `npm run db:migrate` and deploy. To go back, redeploy the earlier version. Migrations only add things, so the older version keeps working.
