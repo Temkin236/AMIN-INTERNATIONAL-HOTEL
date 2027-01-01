@@ -7,6 +7,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"], deviceSizes: [420, 640, 828, 1080, 1440, 1920], qualities: [60, 75], localPatterns: [{ pathname: "/images/**" }, { pathname: "/media/**" }, { pathname: "/terrain/**" }, { pathname: "/design/**" }] },
   headers: async () => [
+    // A demonstration copy must not put sample prices into search results.
+    ...(process.env.PAYMENTS_SANDBOX === "1" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }] : []),
     { source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: csp }, { key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }, { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" } ] },
