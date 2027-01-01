@@ -16,7 +16,7 @@ A demonstration copy is online with sample data and pretend payments. These are 
 
 ## Option A: Vercel and Supabase
 
-1. Create a new Supabase project for the hotel, in a region close to Ethiopia. Copy the pooler address.
+1. Create a new Supabase project for the hotel, in a region close to Ethiopia. Copy the pooler address (port 6543 for the site). Run `alter role YOUR_ROLE set timezone = 'Africa/Addis_Ababa'` once, because the pooler ignores the app's own setting and daily totals depend on it.
 2. On your computer, with `DATABASE_URL` set to it: `npm run db:migrate`, `npm run db:seed`, `npm run admin:create -- owner@example.com "Name"`.
 3. In Supabase Storage create a **private** bucket named `hotel`.
 4. Import the repository in Vercel and add the [environment settings](ENVIRONMENT.md).
